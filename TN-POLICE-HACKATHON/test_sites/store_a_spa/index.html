@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ApexDeals SPA — Authorized Hackathon Test Storefront A</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    header { background: linear-gradient(135deg, #1d4ed8, #0f172a); color: white; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #f59e0b; color: #0f172a; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .grid { max-width: 980px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .card { background: white; border-radius: 14px; padding: 1.5rem; box-shadow: 0 6px 20px rgba(15,23,42,.08); }
+    .price { font-size: 1.6rem; font-weight: 800; color: #dc2626; }
+    .strike { text-decoration: line-through; color: #64748b; font-size: 1rem; margin-left: 8px; }
+    .fab-v1 { position: fixed; right: 24px; bottom: 24px; background: #2563eb; color: white; border: none; padding: 14px 20px; border-radius: 999px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 25px rgba(37,99,235,.4); }
+    .mutated-chat-launcher-xyz { position: fixed; right: 24px; bottom: 24px; background: #7c3aed; color: white; border: 2px dashed #fde047; padding: 14px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    #chatDrawer { display: none; position: fixed; right: 24px; bottom: 84px; width: 320px; background: white; border-radius: 14px; box-shadow: 0 18px 40px rgba(15,23,42,.25); overflow: hidden; border: 1px solid #cbd5e1; }
+    #chatDrawer header { padding: 0.75rem 1rem; background: #0f172a; font-size: 14px; }
+    #chatMessages { height: 180px; overflow-y: auto; padding: 0.75rem; font-size: 13px; background: #f1f5f9; }
+    .bubble { background: white; padding: 8px 10px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #e2e8f0; }
+    .bubble.user { background: #dbeafe; margin-left: 30px; }
+    form.chat-form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #e2e8f0; }
+    form.chat-form input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    form.chat-form button { background: #0f172a; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+    .drift-btn { background: #e2e8f0; border: 1px solid #94a3b8; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h2 style="margin:0;">ApexDeals Online Store (Test Site A — SPA)</h2>
+      <small>Authorized Hackathon Test Storefront — Floating JS Chat Widget Architecture</small>
+    </div>
+    <span class="badge">TEST ENVIRONMENT ONLY</span>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h3>Flash Clearance: Pro Gaming Laptop X1</h3>
+      <p class="price">₹14,999 <span class="strike">₹89,999</span></p>
+      <p><b>Prepaid only — No COD.</b> Urgent clearance offer ends tonight. Seller contact via floating live chat widget or backup UPI verification.</p>
+      <p>Booking UPI (Dummy): <code>demo.pay01@ybl</code></p>
+      <p>Support Phone (Dummy): <strong>+91 90000 00001</strong></p>
+    </section>
+
+    <section class="card">
+      <h3>Layout-Drift Recovery Demo Control</h3>
+      <p style="font-size:14px; color:#475569;">
+        Click below to mutate the chat widget's CSS class &amp; DOM ID live — simulating a fraudulent website redesign.
+        NETRA-HIVE's adaptive engine detects layout drift and keeps interacting using semantic attributes instead of brittle hard-coded selectors!
+      </p>
+      <button class="drift-btn" onclick="mutateLayout()">Simulate Website Layout Redesign</button>
+      <p id="driftState" style="font-size:12px; color:#0b4a6f; margin-top:8px;">Current widget selector: <code>#chat-toggle-v1.fab-v1</code></p>
+    </section>
+  </main>
+
+  <button id="chat-toggle-v1" class="fab-v1" aria-label="Live support chat with seller" onclick="toggleChat()">
+    Live Support Chat
+  </button>
+
+  <div id="chatDrawer" role="dialog" aria-label="Seller live chat">
+    <header><strong>Seller Desk — Online (Dummy)</strong></header>
+    <div id="chatMessages">
+      <div class="bubble">Hello! Demo item available. Pay dummy booking ₹999 to <b>demo.pay01@ybl</b> to test extraction.</div>
+    </div>
+    <form class="chat-form" onsubmit="sendMsg(event)">
+      <input type="text" placeholder="Type your chat message..." aria-label="Chat message" required />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    function toggleChat() {
+      const d = document.getElementById('chatDrawer');
+      d.style.display = d.style.display === 'block' ? 'none' : 'block';
+    }
+    function sendMsg(e) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const box = document.getElementById('chatMessages');
+      const val = input.value.trim();
+      if (!val) return;
+      box.innerHTML += `<div class="bubble user">${val}</div>`;
+      input.value = '';
+      setTimeout(() => {
+        box.innerHTML += `<div class="bubble">Seller Auto-Reply: Confirm dummy advance at <b>demo.pay01@ybl</b> or message backup https://t.me/demo_test_bot_channel .</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 250);
+    }
+    function mutateLayout() {
+      const btn = document.querySelector('#chat-toggle-v1, #support-widget-v2');
+      btn.id = 'support-widget-v2';
+      btn.className = 'mutated-chat-launcher-xyz';
+      btn.textContent = 'Ask Seller Now';
+      document.getElementById('driftState').innerHTML = 'Mutated selector: <code>#support-widget-v2.mutated-chat-launcher-xyz</code>';
+    }
+  </script>
+</body>
+</html>

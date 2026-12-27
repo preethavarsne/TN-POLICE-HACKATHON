@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NETRA-HIVE — Agentic AI Honeypot Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #070d19; color: #e2e8f0; font-family: Inter, system-ui, sans-serif; }
+    .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; }
+    .chip { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: .04em; }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .tab-btn.active { background: #0ea5e9; color: #082f49; font-weight: 700; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- TOP HEADER -->
+  <header class="border-b border-slate-800 bg-slate-950/90 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-400 font-black">NH</div>
+      <div>
+        <h1 class="text-base font-bold tracking-wide text-white">NETRA-HIVE <span class="text-sky-400 text-xs font-medium ml-1">TN Police Cyber Intelligence Edition</span></h1>
+        <p class="text-[11px] text-slate-400">Multi-Agent Interactive Honeypot • Adaptive E-Commerce • Forensic WORM Vault</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="seedLab()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">
+        Load Lab Sandbox Demo
+      </button>
+      <button onclick="openCaseModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 hover:bg-sky-400">
+        + New Case / Lead
+      </button>
+      <button onclick="verifyChain()" id="chainBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25">
+        Verify SHA-256 Chain
+      </button>
+    </div>
+  </header>
+
+  <!-- HONEST PLATFORM STATUS STRIP -->
+  <section id="platformStrip" class="px-5 py-2 border-b border-slate-800 bg-slate-900/60 flex flex-wrap items-center gap-2 text-xs">
+    <span class="text-slate-400 font-semibold mr-1">Connectors:</span>
+  </section>
+
+  <!-- NAV TABS -->
+  <nav class="px-5 py-2 border-b border-slate-800 flex items-center gap-2 text-xs">
+    <button class="tab-btn active px-3 py-1.5 rounded-lg text-slate-300" data-tab="console" onclick="switchTab('console')">1. Command Console</button>
+    <button class="tab-btn px-3 py-1.5 rounded-lg text-slate-300" data-tab="graph" onclick="switchTab('graph')">2. Cross-Platform Graph</button>
+    <button class="tab-btn px-3 py-1.5 rounded-lg text-slate-300" data-tab="ecommerce" onclick="switchTab('ecommerce')">3. Adaptive E-Commerce</button>
+    <button class="tab-btn px-3 py-1.5 rounded-lg text-slate-300" data-tab="forensics" onclick="switchTab('forensics')">4. Audit &amp; Forensic Export</button>
+    <span id="liveBadge" class="ml-auto chip bg-slate-800 text-slate-300">WS: connecting…</span>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 p-4 overflow-hidden">
+    <!-- TAB 1: SPLIT-SCREEN COMMAND CONSOLE -->
+    <div id="tab-console" class="grid grid-cols-12 gap-3 h-[calc(100vh-165px)]">
+      <!-- LEFT: Conversations -->
+      <aside class="col-span-3 panel p-3 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Conversations</h2>
+          <span id="convCount" class="chip bg-slate-800 text-slate-300">0</span>
+        </div>
+        <div id="convList" class="flex-1 overflow-y-auto scroll-thin space-y-2 pr-1"></div>
+      </aside>
+
+      <!-- CENTER: Immutable Chat Timeline -->
+      <section class="col-span-5 panel p-3 flex flex-col overflow-hidden">
+        <div id="chatHeader" class="border-b border-slate-800 pb-2 mb-2 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">Select a conversation</h2>
+            <p class="text-[11px] text-slate-400">Original raw records sealed via Merkle SHA-256 chain.</p>
+          </div>
+          <div id="controlBtns" class="flex gap-1.5"></div>
+        </div>
+        <div id="escalationBanner" class="hidden mb-2 p-2 rounded-lg bg-rose-950/70 border border-rose-500/50 text-xs text-rose-200"></div>
+        <div id="chatTimeline" class="flex-1 overflow-y-auto scroll-thin space-y-2 pr-1"></div>
+
+        <!-- Bottom Action Bar: Manual Takeover + Sandbox Test Input -->
+        <div class="border-t border-slate-800 pt-2 mt-2 space-y-2">
+          <div class="flex gap-2">
+            <input id="manualInput" type="text" placeholder="Manual Investigator Takeover Reply (auto-pauses AI)..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-sky-500" />
+            <button onclick="sendManual()" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold hover:bg-sky-400">Send Manual</button>
+          </div>
+          <div id="sandboxBar" class="hidden flex gap-2">
+            <input id="sandboxInput" type="text" placeholder="[LAB SANDBOX] Simulate incoming suspect message (try Tanglish, UPI, or 'are you police?')..." class="flex-1 bg-amber-950/30 border border-amber-600/50 rounded-lg px-3 py-1.5 text-xs text-amber-100 focus:outline-none" />
+            <button onclick="sendSandbox()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400">Simulate Suspect</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Glass-Box Reasoning, IOCs & Profile -->
+      <aside class="col-span-4 panel p-3 flex flex-col overflow-hidden">
+        <div class="flex gap-1 mb-2 border-b border-slate-800 pb-2 text-[11px]">
+          <button onclick="switchRight('indicators')" class="r-tab px-2 py-1 rounded bg-sky-500/20 text-sky-300 font-semibold" data-rt="indicators">IOCs</button>
+          <button onclick="switchRight('profile')" class="r-tab px-2 py-1 rounded text-slate-400" data-rt="profile">MO Profile</button>
+          <button onclick="switchRight('traces')" class="r-tab px-2 py-1 rounded text-slate-400" data-rt="traces">Glass-Box AI</button>
+          <button onclick="switchRight('contras')" class="r-tab px-2 py-1 rounded text-slate-400" data-rt="contras">Contradictions</button>
+        </div>
+        <div id="rightContent" class="flex-1 overflow-y-auto scroll-thin space-y-2 pr-1 text-xs"></div>
+      </aside>
+    </div>
+
+    <!-- TAB 2: CROSS-PLATFORM CORRELATION GRAPH -->
+    <div id="tab-graph" class="hidden grid grid-cols-12 gap-3 h-[calc(100vh-165px)]">
+      <div class="col-span-7 panel p-3 flex flex-col">
+        <div class="flex justify-between items-center mb-2">
+          <div>
+            <h2 class="text-sm font-bold">Cross-Platform Evidentiary Entity Graph</h2>
+            <p class="text-[11px] text-slate-400">Tier 1 (Solid Cyan): Exact Hard ID • Tier 2 (Dashed Amber): Quasi-ID • Tier 3 (Dotted Slate): MO Similarity</p>
+          </div>
+          <button onclick="loadGraph()" class="px-2.5 py-1 rounded bg-slate-800 text-xs hover:bg-slate-700">Refresh</button>
+        </div>
+        <canvas id="graphCanvas" class="flex-1 w-full bg-slate-950 rounded-lg border border-slate-800"></canvas>
+      </div>
+      <div class="col-span-5 panel p-3 flex flex-col overflow-hidden">
+        <h2 class="text-sm font-bold mb-1">Suggested Account Relationships</h2>
+        <p class="text-[11px] text-amber-300/90 mb-2">⚠️ Shared indicators show possible shared infrastructure — NOT conclusive identity attribution.</p>
+        <div id="edgeList" class="flex-1 overflow-y-auto scroll-thin space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ADAPTIVE E-COMMERCE ENGINE -->
+    <div id="tab-ecommerce" class="hidden grid grid-cols-12 gap-3 h-[calc(100vh-165px)]">
+      <div class="col-span-5 panel p-4 space-y-3">
+        <h2 class="text-sm font-bold">3-Tier Adaptive E-Commerce Inspector</h2>
+        <p class="text-xs text-slate-400">Opens authorized storefronts without hard-coded site CSS selectors. Halts immediately on CAPTCHA or login barriers.</p>
+        <div>
+          <label class="text-xs text-slate-400">Target Case</label>
+          <select id="ecCase" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs"></select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Approved Storefront URL</label>
+          <input id="ecUrl" value="http://localhost:8081" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
+          <div class="flex gap-2 mt-1.5">
+            <button onclick="document.getElementById('ecUrl').value='http://localhost:8081'" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-sky-300">Store A (SPA Chat)</button>
+            <button onclick="document.getElementById('ecUrl').value='http://localhost:8082'" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">Store B (Enquiry Form)</button>
+            <button onclick="document.getElementById('ecUrl').value='http://test-store-a'" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Docker Store A</button>
+            <button onclick="document.getElementById('ecUrl').value='http://test-store-b'" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Docker Store B</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Optional Approved Enquiry Message</label>
+          <textarea id="ecMsg" rows="3" placeholder="Hi seller, is Cash on Delivery available and what is your official UPI verification handle?" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs"></textarea>
+        </div>
+        <button onclick="runEcommerceInspect()" class="w-full py-2 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs hover:bg-sky-400">
+          Inspect &amp; Capture Forensic Snapshot
+        </button>
+      </div>
+      <div class="col-span-7 panel p-4 overflow-y-auto scroll-thin">
+        <h2 class="text-sm font-bold mb-2">Adaptive Inspection Results</h2>
+        <pre id="ecResult" class="text-xs bg-slate-950 p-3 rounded-lg border border-slate-800 whitespace-pre-wrap text-slate-300">Run an inspection on Store A or Store B to view detected widgets, passive UPI/WhatsApp/Telegram artifacts, layout-drift events, and barrier stops.</pre>
+      </div>
+    </div>
+
+    <!-- TAB 4: FORENSICS, AUDIT & EXPORT -->
+    <div id="tab-forensics" class="hidden grid grid-cols-12 gap-3 h-[calc(100vh-165px)]">
+      <div class="col-span-5 panel p-4 space-y-3">
+        <h2 class="text-sm font-bold">Evidence Preservation &amp; Report Exports</h2>
+        <p class="text-xs text-slate-400">Generate court-ready PDF dossiers (BSA 2023 Sec. 63 placeholder), multi-sheet Excel workbooks, CSV indicators, and SHA-256 signed ZIP bundles.</p>
+        <div>
+          <label class="text-xs text-slate-400">Select Case to Export</label>
+          <select id="expCase" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="downloadExport('pdf')" class="py-2 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs font-semibold hover:bg-rose-500/30">Export PDF Dossier</button>
+          <button onclick="downloadExport('xlsx')" class="py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 text-xs font-semibold hover:bg-emerald-500/30">Export XLSX Workbook</button>
+          <button onclick="downloadExport('csv')" class="py-2 rounded-lg bg-sky-500/20 border border-sky-500/50 text-sky-200 text-xs font-semibold hover:bg-sky-500/30">Export CSV Indicators</button>
+          <button onclick="downloadExport('zip')" class="py-2 rounded-lg bg-amber-500/20 border border-amber-500/50 text-amber-200 text-xs font-semibold hover:bg-amber-500/30">Signed Evidence ZIP</button>
+        </div>
+        <div id="chainResult" class="mt-3 p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">
+          Click <strong>Verify SHA-256 Chain</strong> above to validate tamper-evidence across every raw message.
+        </div>
+      </div>
+      <div class="col-span-7 panel p-4 flex flex-col overflow-hidden">
+        <div class="flex justify-between items-center mb-2">
+          <h2 class="text-sm font-bold">Immutable AI &amp; Investigator Audit Log</h2>
+          <button onclick="loadAudit()" class="px-2.5 py-1 rounded bg-slate-800 text-xs hover:bg-slate-700">Refresh</button>
+        </div>
+        <div id="auditList" class="flex-1 overflow-y-auto scroll-thin space-y-1.5 text-xs"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- NEW CASE MODAL -->
+  <div id="caseModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+    <div class="panel p-5 w-full max-w-lg space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold text-white">Create Investigation Case &amp; Target Lead</h3>
+        <button onclick="closeCaseModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <input id="cRef" placeholder="Case/FIR Ref (e.g. TN-CYB-2026-042)" class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5" />
+        <select id="cPlat" class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5">
+          <option value="telegram">Telegram</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="messenger">Facebook Messenger</option>
+          <option value="instagram">Instagram DM</option>
+          <option value="x">X (Twitter)</option>
+          <option value="ecommerce">E-Commerce Website</option>
+        </select>
+        <input id="cTitle" placeholder="Case Title" class="col-span-2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5" />
+        <select id="cCat" class="col-span-2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5">
+          <option>Online Investment &amp; Trading Fraud</option>
+          <option>Task-Based Scam</option>
+          <option>Fake Employment &amp; Recruitment Scam</option>
+          <option>Fraudulent E-Commerce Activity</option>
+          <option>Customer-Care Impersonation</option>
+          <option>Loan &amp; Financial-Service Fraud</option>
+          <option>Digital Arrest / Authority Impersonation</option>
+        </select>
+        <input id="cHandle" placeholder="Suspect Account / Phone / Handle" class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5" />
+        <input id="cUrl" placeholder="Website URL (optional)" class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5" />
+        <textarea id="cBg" rows="2" placeholder="Background info & prior complaint references..." class="col-span-2 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5"></textarea>
+        <label class="col-span-2 flex items-center gap-2 text-amber-300">
+          <input type="checkbox" id="cSandbox" checked /> Mark as Lab Sandbox test case (safe local simulation)
+        </label>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeCaseModal()" class="px-3 py-1.5 rounded bg-slate-800 text-xs">Cancel</button>
+        <button onclick="submitCase()" class="px-3 py-1.5 rounded bg-sky-500 text-slate-950 font-bold text-xs">Create Case &amp; Queue Approval</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
